@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#6c63ff">
+<title>Jom Main! — Game Anak</title>
+<style>
+:root{--ink:#24304a;--purple:#6c63ff;--yellow:#ffd45c;--mint:#9be7c4;--pink:#ff9fbd}
+*{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:linear-gradient(160deg,#dff6ff,#f8e8ff);color:var(--ink);min-height:100vh}
+header{padding:18px 16px 8px;text-align:center}h1{margin:0;font-size:clamp(27px,7vw,40px)}header p{margin:5px 0 0;font-weight:650}
+main{max-width:760px;margin:auto;padding:12px}
+.panel{background:#ffffffd9;border:3px solid white;border-radius:26px;padding:16px;box-shadow:0 8px 22px #6573a326}
+h2{text-align:center;margin:5px 0 14px;font-size:24px}
+.menu{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+button{font:inherit;border:0;cursor:pointer;touch-action:manipulation}
+.tile{min-height:124px;border-radius:22px;padding:12px;background:#fff;box-shadow:0 5px 0 #d9dff1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:800;font-size:18px;color:var(--ink)}
+.tile:active,.answer:active,.big:active{transform:translateY(3px);box-shadow:0 2px 0 #d9dff1}
+.emoji{font-size:48px;line-height:1.2}
+#game{display:none;text-align:center}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.small{border-radius:14px;padding:9px 13px;background:#edf0ff;font-weight:800}
+.progress{height:12px;background:#e7e9f7;border-radius:99px;overflow:hidden;margin:12px 0}
+#bar{height:100%;width:0;background:linear-gradient(90deg,#69d8ad,#6c63ff);transition:width .25s}
+#prompt{font-size:23px;font-weight:850;margin:16px 0 8px}
+#picture{font-size:90px;min-height:112px;display:grid;place-items:center}
+.answers{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:12px}
+.answer{min-height:100px;border-radius:22px;background:#fff;box-shadow:0 5px 0 #d9dff1;font-size:24px;font-weight:850;color:var(--ink);padding:10px}
+.answer .emoji{display:block}
+.big{border-radius:18px;padding:14px 20px;background:var(--purple);color:white;font-weight:850;font-size:19px;box-shadow:0 5px 0 #4e48c9;margin:12px auto}
+#feedback{min-height:36px;font-size:22px;font-weight:900;margin:8px}
+#finish{display:none;text-align:center}
+#finish .emoji{font-size:82px}
+footer{text-align:center;padding:15px;font-size:13px;opacity:.75}
+@media(min-width:600px){.menu{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header><h1>🌈 Jom Main!</h1><p>Belajar sambil bermain · Umur 3 tahun</p></header>
+<main>
+<section id="home" class="panel">
+<h2>Pilih permainan 😊</h2>
+<div class="menu">
+<button class="tile" onclick="start('animals')"><span class="emoji">🐘</span>Haiwan</button>
+<button class="tile" onclick="start('vehicles')"><span class="emoji">🚗</span>Kenderaan</button>
+<button class="tile" onclick="start('fruit')"><span class="emoji">🍉</span>Buah & sayur</button>
+<button class="tile" onclick="start('abc')"><span class="emoji">🔤</span>ABC</button>
+<button class="tile" onclick="start('numbers')"><span class="emoji">🔢</span>Nombor</button>
+<button class="tile" onclick="start('shapes')"><span class="emoji">🔺</span>Bentuk</button>
+</div>
+<p style="text-align:center;font-weight:700;margin:18px 0 2px">Tekan gambar yang betul. Tak perlu tergesa-gesa!</p>
+</section>
+<section id="game" class="panel">
+<div class="topline"><button class="small" onclick="goHome()">⬅ Menu</button><strong id="score">⭐ 0</strong><button class="small" onclick="sayAgain()">🔊 Dengar</button></div>
+<div class="progress"><div id="bar"></div></div>
+<div id="prompt">Cari jawapan yang betul</div><div id="picture"></div>
+<div id="answers" class="answers"></div><div id="feedback" aria-live="polite"></div>
+</section>
+<section id="finish" class="panel"><div class="emoji">🏆</div><h2>Hebatnya!</h2><p id="finishText" style="font-size:20px;font-weight:800"></p><button class="big" onclick="start(current)">Main lagi 🎉</button><button class="small" onclick="goHome()">Pilih permainan</button></section>
+</main>
+<footer>Permainan ringkas untuk ditemani ibu atau ayah. Rehatkan mata selepas bermain.</footer>
+<script>
+const sets={
+animals:{name:'Haiwan',items:[['🐱','kucing'],['🐶','anjing'],['🐘','gajah'],['🦁','singa'],['🐟','ikan'],['🐦','burung'],['🐸','katak'],['🐵','monyet']]},
+vehicles:{name:'Kenderaan',items:[['🚗','kereta'],['🚌','bas'],['🚒','bomba'],['🚑','ambulans'],['🚲','basikal'],['🚂','kereta api'],['✈️','kapal terbang'],['🚤','bot']]},
+fruit:{name:'Buah dan sayur',items:[['🍎','epal'],['🍌','pisang'],['🍉','tembikai'],['🍇','anggur'],['🥕','lobak'],['🥦','brokoli'],['🍍','nanas'],['🥭','mangga']]},
+abc:{name:'ABC',items:[['🅰️','A'],['🅱️','B'],['©️','C'],['🆔','D'],['📧','E'],['🎏','F'],['🎁','G'],['🏠','H']]},
+numbers:{name:'Nombor',items:[['1️⃣','satu'],['2️⃣','dua'],['3️⃣','tiga'],['4️⃣','empat'],['5️⃣','lima'],['6️⃣','enam'],['7️⃣','tujuh'],['8️⃣','lapan']]},
+shapes:{name:'Bentuk',items:[['🔴','bulat'],['🟦','segi empat'],['🔺','segi tiga'],['⭐','bintang'],['❤️','hati'],['🟩','segi empat tepat'],['🌙','bulan'],['⬟','segi lima']]}
+};
+let current='animals',round=0,score=0,correct=null,lastPrompt='';
+const $=id=>document.getElementById(id);
+function speak(t){try{if(!('speechSynthesis'in window))return; speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(t);u.lang='ms-MY';u.rate=.82; speechSynthesis.speak(u)}catch(e){}}
+function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
+function start(key){current=key;round=0;score=0;$('home').style.display='none';$('finish').style.display='none';$('game').style.display='block';next()}
+function goHome(){speechSynthesis?.cancel?.();$('game').style.display='none';$('finish').style.display='none';$('home').style.display='block'}
+function next(){
+ if(round>=8){$('game').style.display='none';$('finish').style.display='block';$('finishText').textContent=`Kamu dapat ${score} bintang! Jom main lagi.`;speak('Tahniah! Hebatnya kamu!');return}
+ const items=sets[current].items;correct=items[Math.floor(Math.random()*items.length)];
+ let choices=shuffle([correct,...shuffle(items.filter(x=>x!==correct)).slice(0,3)]);
+ $('prompt').textContent=current==='abc'?'Cari huruf '+correct[1]:current==='numbers'?'Cari nombor '+correct[1]:'Mana '+correct[1]+'?';
+ $('picture').textContent=current==='abc'||current==='numbers'?'👀':'❓';
+ lastPrompt=$('prompt').textContent;
+ $('answers').innerHTML='';
+ choices.forEach(item=>{let b=document.createElement('button');b.className='answer';b.innerHTML=`<span class="emoji">${item[0]}</span>${item[1]}`;b.onclick=()=>choose(item,b);$('answers').appendChild(b)});
+ $('feedback').textContent='';$('score').textContent='⭐ '+score;$('bar').style.width=(round/8*100)+'%';speak(lastPrompt);
+}
+function sayAgain(){speak(lastPrompt)}
+function choose(item,btn){
+ if(item===correct){score++;round++;$('feedback').textContent='Bagus! Betul! ⭐';speak('Bagus! Betul!');$('score').textContent='⭐ '+score;[...$('answers').children].forEach(b=>b.disabled=true);setTimeout(next,1100)}
+ else{$('feedback').textContent='Cuba lagi 😊';speak('Cuba lagi');btn.animate([{transform:'translateX(-4px)'},{transform:'translateX(4px)'},{transform:'translateX(0)'}],{duration:220})}
+}
+</script>
+</body></html>
